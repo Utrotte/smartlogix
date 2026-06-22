@@ -1,0 +1,69 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Pedidos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p>Creación de pedidos con reserva automática de inventario.</p>
+
+  <ion-card>
+    <ion-card-content>
+      <ion-item>
+        <ion-label position="stacked">idCliente</ion-label>
+        <ion-input type="number" [(ngModel)]="idCliente"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">idProducto</ion-label>
+        <ion-input type="number" [(ngModel)]="idProducto"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">idBodega</ion-label>
+        <ion-input type="number" [(ngModel)]="idBodega"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">cantidad</ion-label>
+        <ion-input type="number" [(ngModel)]="cantidad"></ion-input>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">precioUnitario</ion-label>
+        <ion-input type="number" [(ngModel)]="precioUnitario"></ion-input>
+      </ion-item>
+
+      <div class="actions">
+        <ion-button expand="full" color="primary" (click)="crearPedido()" [disabled]="creating">
+          Crear pedido
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="controls">
+    <ion-button (click)="loadPedidos()">Actualizar pedidos</ion-button>
+    <ion-button (click)="goInventario()">Ver inventario</ion-button>
+    <ion-button (click)="goAvisos()">Ver avisos</ion-button>
+    <ion-button (click)="goDashboard()">Volver al dashboard</ion-button>
+  </div>
+
+  <div *ngIf="loading" class="center">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <div *ngIf="!loading && pedidos.length === 0" class="empty">No hay pedidos</div>
+
+  <ion-list *ngIf="!loading && pedidos.length > 0">
+    <ion-item *ngFor="let p of pedidos">
+      <ion-label>
+        <h3>ID: {{ p.id }}</h3>
+        <p>Cliente: {{ p.idCliente }}</p>
+        <p>Estado: {{ p.estadoPedido }}</p>
+        <p>Total: {{ p.total }}</p>
+        <p>Creación: {{ p.fechaCreacion }}</p>
+        <p>Activo: {{ p.activo }}</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+</ion-content>

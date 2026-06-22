@@ -1,0 +1,7 @@
+/* Minimal styles for inventario */
+.muted { color: #666; margin-bottom: 12px; }
+.center { display:flex; justify-content:center; margin-top:24px; }
+.error { color: #b00020; font-weight:600; margin:12px 0; }
+.actions { display:flex; gap:8px; margin-top:16px; }
+
+ion-item { --padding-start: 12px; --inner-padding-end: 12px; }

@@ -1,0 +1,29 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Inventario</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p class="muted">Existencias por producto y bodega.</p>
+
+  <div *ngIf="loading" class="center"><ion-spinner name="crescent"></ion-spinner></div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <ion-list *ngIf="!loading && !error">
+    <ion-item *ngFor="let e of existencias">
+      <ion-label>
+        <h3>Producto: {{ e.idProducto ?? e.id_producto ?? '—' }}</h3>
+        <p>Bodega: {{ e.idBodega ?? e.id_bodega ?? '—' }}</p>
+        <p>Stock actual: {{ e.stockActual ?? e.stock_actual ?? 0 }}</p>
+        <p>Stock reservado: {{ e.stockReservado ?? e.stock_reservado ?? 0 }}</p>
+      </ion-label>
+      <ion-badge slot="end" color="tertiary">Disponible: {{ e.stockDisponible ?? e.stock_disponible ?? 0 }}</ion-badge>
+    </ion-item>
+  </ion-list>
+
+  <div class="actions">
+    <ion-button color="primary" (click)="loadExistencias()">Actualizar</ion-button>
+    <ion-button fill="outline" (click)="volver()">Volver al dashboard</ion-button>
+  </div>
+</ion-content>

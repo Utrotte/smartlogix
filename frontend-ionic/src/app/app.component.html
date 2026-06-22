@@ -1,0 +1,109 @@
+<ion-app>
+  <ng-container *ngIf="isLoginPage; else mainLayout">
+    <ion-router-outlet></ion-router-outlet>
+  </ng-container>
+
+  <ng-template #mainLayout>
+    <div
+      class="smart-shell"
+      [class.sidebar-collapsed]="sidebarCollapsed"
+      (click)="cerrarMenusTopbar()"
+    >
+      <aside class="sidebar" (click)="$event.stopPropagation()">
+        <div class="brand">
+          <div class="brand-icon">S</div>
+          <div class="brand-text">
+            <span>Smart</span><strong>Logix</strong>
+          </div>
+        </div>
+
+        <nav class="menu">
+          <a
+            *ngFor="let item of menuItems"
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            class="menu-item"
+          >
+            <ion-icon [name]="item.icon"></ion-icon>
+            <span>{{ item.label }}</span>
+          </a>
+        </nav>
+
+        <div class="collapse-option" (click)="toggleSidebar()">
+          <ion-icon [name]="sidebarCollapsed ? 'chevron-forward-outline' : 'chevron-back-outline'"></ion-icon>
+          <span>{{ sidebarCollapsed ? 'Expandir menú' : 'Colapsar menú' }}</span>
+        </div>
+      </aside>
+
+      <section class="main-section" (click)="$event.stopPropagation()">
+        <header class="topbar">
+          <div class="topbar-left">
+            <div class="search-box">
+              <ion-icon name="search-outline"></ion-icon>
+              <input type="text" placeholder="Buscar en SmartLogix..." />
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <div class="topbar-action notifications-wrapper">
+              <button class="icon-button" type="button" (click)="toggleAvisos()">
+                <ion-icon name="notifications-outline"></ion-icon>
+                <span class="badge-count" *ngIf="avisosTopbar.length > 0">{{ avisosTopbar.length }}</span>
+              </button>
+
+              <div class="dropdown-panel avisos-panel" *ngIf="mostrarMenuAvisos" (click)="$event.stopPropagation()">
+                <div class="dropdown-header">
+                  <h4>Avisos</h4>
+                </div>
+
+                <div *ngIf="avisosTopbar.length === 0" class="dropdown-empty">
+                  No hay alertas
+                </div>
+
+                <div *ngIf="avisosTopbar.length > 0" class="dropdown-list">
+                  <div class="dropdown-item aviso-item" *ngFor="let aviso of avisosTopbar">
+                    <div class="aviso-dot" [class]="obtenerClaseAviso(aviso.tipo)"></div>
+                    <div class="aviso-content">
+                      <strong>{{ aviso.titulo }}</strong>
+                      <p>{{ aviso.descripcion }}</p>
+                      <small>{{ aviso.fecha }}</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="topbar-divider"></div>
+
+            <div class="user-menu-wrapper">
+              <button class="user-summary" type="button" (click)="toggleUsuario()">
+                <div class="user-avatar">{{ obtenerIniciales() }}</div>
+                <div class="user-meta">
+                  <strong>{{ usuario.nombre }}</strong>
+                  <span>{{ usuario.rol }}</span>
+                </div>
+                <ion-icon name="chevron-down-outline"></ion-icon>
+              </button>
+
+              <div class="dropdown-panel user-panel" *ngIf="mostrarMenuUsuario" (click)="$event.stopPropagation()">
+                <button class="user-panel-item" type="button" (click)="irAPerfil()">
+                  <ion-icon name="person-circle-outline"></ion-icon>
+                  <span>Mi perfil</span>
+                </button>
+
+                <button class="user-panel-item danger" type="button" (click)="cerrarSesion()">
+                  <ion-icon name="log-out-outline"></ion-icon>
+                  <span>Cerrar sesión</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="content-area">
+          <ion-router-outlet></ion-router-outlet>
+        </div>
+      </section>
+    </div>
+  </ng-template>
+</ion-app>

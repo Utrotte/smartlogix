@@ -1,0 +1,7 @@
+.center { text-align: center; margin-top: 16px; }
+.actions { margin-top: 12px; }
+.controls { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.error { color: var(--ion-color-danger); margin:12px 0; }
+.empty { color: var(--ion-color-medium); margin:12px 0; }
+
+ion-item h3 { margin:0 0 4px 0; }

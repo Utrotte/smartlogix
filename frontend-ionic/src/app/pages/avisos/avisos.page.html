@@ -1,0 +1,32 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Avisos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p>Listado de avisos del sistema.</p>
+
+  <div class="actions">
+    <ion-button (click)="load()">Actualizar</ion-button>
+    <ion-button routerLink="/pedidos">Ir a Pedidos</ion-button>
+    <ion-button routerLink="/dashboard">Volver al Dashboard</ion-button>
+  </div>
+
+  <div *ngIf="loading" class="center"><ion-spinner></ion-spinner></div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+  <div *ngIf="!loading && avisos.length === 0" class="empty">Sin registros</div>
+
+  <ion-list *ngIf="!loading && avisos.length > 0">
+    <ion-item *ngFor="let a of avisos">
+      <ion-label>
+        <h3>{{ a.tipo_aviso }} - {{ a.canal }}</h3>
+        <p><strong>Asunto:</strong> {{ a.asunto }}</p>
+        <p><strong>Mensaje:</strong> {{ a.mensaje }}</p>
+        <p><strong>Estado:</strong> {{ a.estado_aviso }}</p>
+        <p><strong>Referencia:</strong> {{ a.tipo_referencia }} / {{ a.id_referencia }}</p>
+        <p><small>{{ a.fecha_creacion }}</small></p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

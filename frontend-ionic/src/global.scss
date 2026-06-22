@@ -1,0 +1,268 @@
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: #f4f7fb;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+ion-app {
+  background: #f4f7fb;
+}
+
+ion-content {
+  --background: #f4f7fb;
+}
+
+a {
+  color: inherit;
+}
+
+.page-title {
+  font-size: 38px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.7px;
+}
+
+.page-subtitle {
+  font-size: 17px;
+  color: #64748b;
+  margin: 6px 0 0;
+}
+
+.smart-card {
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 13px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+}
+
+.smart-button {
+  height: 52px;
+  border: 0;
+  border-radius: 9px;
+  background: #0b7cff;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.22);
+}
+
+.smart-input,
+.smart-select {
+  height: 52px;
+  border: 1px solid #dce3ec;
+  border-radius: 9px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 16px;
+  color: #334155;
+
+  ion-icon {
+    font-size: 21px;
+    color: #64748b;
+  }
+
+  input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    flex: 1;
+    font-size: 15px;
+    color: #0f172a;
+
+    &::placeholder {
+      color: #94a3b8;
+    }
+  }
+}
+
+.badge {
+  min-width: 82px;
+  height: 28px;
+  border-radius: 8px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.badge-green {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.badge-yellow {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.badge-red {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.badge-gray {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.badge-purple {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.table-card {
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 13px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+  overflow: hidden;
+}
+
+.smart-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    padding: 18px 22px;
+    border-bottom: 1px solid #e5eaf1;
+  }
+
+  td {
+    font-size: 14px;
+    color: #1e293b;
+    padding: 16px 22px;
+    border-bottom: 1px solid #eef2f7;
+    vertical-align: middle;
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .link {
+    color: #0b7cff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.filters-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(180px, 1fr));
+  gap: 20px;
+}
+
+.kpi-card {
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 13px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.kpi-icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  ion-icon {
+    font-size: 32px;
+  }
+}
+
+.kpi-blue {
+  background: #dbeafe;
+  color: #0b7cff;
+}
+
+.kpi-green {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.kpi-yellow {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.kpi-red {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.kpi-content span {
+  display: block;
+  font-size: 15px;
+  color: #475569;
+  margin-bottom: 10px;
+}
+
+.kpi-content strong {
+  display: block;
+  font-size: 34px;
+  color: #0f172a;
+  line-height: 1;
+}
+
+.kpi-content small {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #64748b;
+}

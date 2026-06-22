@@ -1,0 +1,24 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Envíos</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <p>Listado de envíos (mostrar JSON si DTO desconocido)</p>
+  <div class="actions">
+    <ion-button (click)="load()">Actualizar</ion-button>
+    <ion-button routerLink="/dashboard">Volver al Dashboard</ion-button>
+  </div>
+  <div *ngIf="loading" class="center"><ion-spinner></ion-spinner></div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+  <div *ngIf="!loading && items.length === 0" class="empty">Sin registros</div>
+  <ion-list *ngIf="!loading && items.length > 0">
+    <ion-item *ngFor="let p of items">
+      <ion-card>
+        <ion-card-content>
+          <pre>{{ p | json }}</pre>
+        </ion-card-content>
+      </ion-card>
+    </ion-item>
+  </ion-list>
+</ion-content>
