@@ -1,29 +1,117 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>Inventario</ion-title>
-  </ion-toolbar>
-</ion-header>
+<section class="inventario-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Inventario</h1>
+      <p class="page-subtitle">Existencias por producto y bodega</p>
+    </div>
 
-<ion-content class="ion-padding">
-  <p class="muted">Existencias por producto y bodega.</p>
+    <div class="envios-kpis">
+      <article class="mini-kpi">
+        <div class="mini-icon blue">
+          <ion-icon name="cube-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Productos</span>
+          <strong>{{ totalProductos }}</strong>
+        </div>
+      </article>
 
-  <div *ngIf="loading" class="center"><ion-spinner name="crescent"></ion-spinner></div>
-  <div *ngIf="error" class="error">{{ error }}</div>
+      <article class="mini-kpi">
+        <div class="mini-icon red">
+          <ion-icon name="warning-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Stock crítico</span>
+          <strong>{{ stockCriticoCount }}</strong>
+        </div>
+      </article>
 
-  <ion-list *ngIf="!loading && !error">
-    <ion-item *ngFor="let e of existencias">
-      <ion-label>
-        <h3>Producto: {{ e.idProducto ?? e.id_producto ?? '—' }}</h3>
-        <p>Bodega: {{ e.idBodega ?? e.id_bodega ?? '—' }}</p>
-        <p>Stock actual: {{ e.stockActual ?? e.stock_actual ?? 0 }}</p>
-        <p>Stock reservado: {{ e.stockReservado ?? e.stock_reservado ?? 0 }}</p>
-      </ion-label>
-      <ion-badge slot="end" color="tertiary">Disponible: {{ e.stockDisponible ?? e.stock_disponible ?? 0 }}</ion-badge>
-    </ion-item>
-  </ion-list>
-
-  <div class="actions">
-    <ion-button color="primary" (click)="loadExistencias()">Actualizar</ion-button>
-    <ion-button fill="outline" (click)="volver()">Volver al dashboard</ion-button>
+      <article class="mini-kpi">
+        <div class="mini-icon green">
+          <ion-icon name="cube-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Total existencias</span>
+          <strong>{{ existencias.length }}</strong>
+        </div>
+      </article>
+    </div>
   </div>
-</ion-content>
+
+  <div class="loading-state" *ngIf="cargando">
+    Cargando inventario desde el backend...
+  </div>
+
+  <div class="error-state" *ngIf="mensajeError">
+    {{ mensajeError }}
+  </div>
+
+  <section class="filters-row">
+    <div class="smart-input search-filter">
+      <ion-icon name="search-outline"></ion-icon>
+      <input
+        type="text"
+        placeholder="Buscar por producto o bodega..."
+        [(ngModel)]="busqueda"
+        (ngModelChange)="paginaActual = 1"
+      />
+    </div>
+
+    <button class="smart-button secondary-smart" type="button" (click)="cargarInventario()">
+      <ion-icon name="refresh-outline"></ion-icon>
+      Actualizar
+    </button>
+  </section>
+
+  <section class="table-card">
+    <table class="smart-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Producto</th>
+          <th>Bodega</th>
+          <th>Stock actual</th>
+          <th>Reservado</th>
+          <th>Disponible</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let e of existenciasPaginadas" [class.row-critical]="e.esCritico">
+          <td><a class="link">#{{ e.idExistencia }}</a></td>
+          <td>{{ e.nombreProducto }}</td>
+          <td>{{ e.nombreBodega }}</td>
+          <td>{{ e.stockActual }}</td>
+          <td>{{ e.stockReservado }}</td>
+          <td>{{ e.stockDisponible }}</td>
+          <td>
+            <span class="badge" [class]="e.esCritico ? 'badge-red' : 'badge-green'">
+              {{ e.esCritico ? 'Crítico' : 'Normal' }}
+            </span>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && existenciasFiltradas.length === 0">
+          <td colspan="7" class="empty-table">
+            No hay existencias en el inventario.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="table-footer" *ngIf="existenciasFiltradas.length > 0">
+      <span>Mostrando {{ rangoInicio }} a {{ rangoFin }} de {{ existenciasFiltradas.length }} existencias</span>
+      <div class="pagination">
+        <button type="button" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1">‹</button>
+        <button
+          type="button"
+          *ngFor="let pagina of paginasArray"
+          [class.active]="pagina === paginaActual"
+          (click)="cambiarPagina(pagina)"
+        >{{ pagina }}</button>
+        <button type="button" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas">›</button>
+      </div>
+    </div>
+  </section>
+</section>

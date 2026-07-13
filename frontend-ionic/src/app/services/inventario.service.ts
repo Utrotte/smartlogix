@@ -6,7 +6,15 @@ import { Observable } from 'rxjs';
 export class InventarioService {
   constructor(private api: ApiService) {}
 
-  listarExistencias(): Observable<any[]> {
-    return this.api.get<any[]>('/inventario/existencias');
+  listarExistencias(): Observable<any> {
+    return this.api.get('/inventario/existencias');
+  }
+
+  crearExistencia(datos: any): Observable<any> {
+    return this.api.post('/inventario/existencias', datos);
+  }
+
+  listarMovimientos(): Observable<any> {
+    return this.api.get('/inventario/movimientos');
   }
 }

@@ -6,7 +6,19 @@ import { Observable } from 'rxjs';
 export class ProductosService {
   constructor(private api: ApiService) {}
 
-  listarProductos(): Observable<any[]> {
-    return this.api.get<any[]>('/catalogo/productos');
+  listarProductos(): Observable<any> {
+    return this.api.get('/catalogo/productos');
+  }
+
+  crearProducto(datos: any): Observable<any> {
+    return this.api.post('/catalogo/productos', datos);
+  }
+
+  obtenerProducto(id: number): Observable<any> {
+    return this.api.get(`/catalogo/productos/${id}`);
+  }
+
+  actualizarProducto(id: number, datos: any): Observable<any> {
+    return this.api.post(`/catalogo/productos/${id}`, datos);
   }
 }

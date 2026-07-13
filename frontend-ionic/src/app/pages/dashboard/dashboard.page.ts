@@ -1,6 +1,18 @@
 import { Component, OnInit } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { IonIcon } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import {
+  gridOutline,
+  cartOutline,
+  cardOutline,
+  busOutline,
+  warningOutline,
+  notificationsOutline,
+  clipboardOutline,
+  calendarOutline,
+  chevronForwardOutline
+} from 'ionicons/icons';
 import {
   DashboardKpi,
   PedidoReciente,
@@ -25,16 +37,28 @@ export class DashboardPage implements OnInit {
   alertas: AlertaOperativa[] = [];
 
   estadoEnvios: EstadoEnvioResumen = {
-  programados: 0,
-  enTransito: 0,
-  entregados: 0,
-  total: 0,
-  porcentajeProgramados: 0,
-  porcentajeEnTransito: 0,
-  porcentajeEntregados: 0
-};
+    programados: 0,
+    enTransito: 0,
+    entregados: 0,
+    total: 0,
+    porcentajeProgramados: 0,
+    porcentajeEnTransito: 0,
+    porcentajeEntregados: 0
+  };
 
-  constructor(private dashboardService: DashboardService) {}
+  constructor(private dashboardService: DashboardService) {
+    addIcons({
+      'grid-outline': gridOutline,
+      'cart-outline': cartOutline,
+      'card-outline': cardOutline,
+      'bus-outline': busOutline,
+      'warning-outline': warningOutline,
+      'notifications-outline': notificationsOutline,
+      'clipboard-outline': clipboardOutline,
+      'calendar-outline': calendarOutline,
+      'chevron-forward-outline': chevronForwardOutline,
+    });
+  }
 
   ngOnInit(): void {
     this.cargarDashboard();

@@ -1,87 +1,161 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Clientes</ion-title>
-  </ion-toolbar>
-</ion-header>
+<section class="clientes-page">
+  <div class="page-header clientes-header">
+    <div>
+      <h1 class="page-title">Clientes</h1>
+      <p class="page-subtitle">Gestión de clientes y cuentas</p>
+    </div>
 
-<ion-content class="page-content">
-  <section class="page-header">
-    <h1>Clientes registrados</h1>
-    <p>Listado de clientes consumido desde el microservicio de clientes.</p>
+    <div class="clientes-kpis">
+      <article class="mini-kpi">
+        <div class="mini-icon green">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Clientes activos</span>
+          <strong>{{ clientesActivos }}</strong>
+        </div>
+      </article>
+
+      <article class="mini-kpi">
+        <div class="mini-icon orange">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Clientes inactivos</span>
+          <strong>{{ clientesInactivos }}</strong>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="loading-state" *ngIf="cargando">
+    Cargando clientes desde el backend...
+  </div>
+
+  <div class="error-state" *ngIf="mensajeError">
+    {{ mensajeError }}
+  </div>
+
+  <section class="filters-row clientes-filters">
+    <div class="smart-input search-filter">
+      <ion-icon name="search-outline"></ion-icon>
+      <input
+        type="text"
+        placeholder="Buscar por nombre, correo o teléfono..."
+        [(ngModel)]="busqueda"
+        (ngModelChange)="paginaActual = 1"
+      />
+    </div>
+
+    <button class="smart-button nuevo-cliente" type="button" (click)="abrirModalNuevoCliente()">
+      <ion-icon name="add-outline"></ion-icon>
+      Nuevo cliente
+    </button>
   </section>
 
-  <section class="actions">
-    <ion-button size="small" (click)="cargarClientes()">
-      Actualizar
-    </ion-button>
+  <section class="table-card clientes-table-card">
+    <table class="smart-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Correo</th>
+          <th>Teléfono</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
 
-    <ion-button size="small" fill="outline" (click)="volverDashboard()">
-      Volver al dashboard
-    </ion-button>
+      <tbody>
+        <tr *ngFor="let cliente of clientesPaginados">
+          <td><a class="link">#{{ cliente.idCliente }}</a></td>
+          <td>{{ cliente.nombre }}</td>
+          <td>{{ cliente.correo }}</td>
+          <td>{{ cliente.telefono }}</td>
+          <td>{{ cliente.tipo }}</td>
+          <td>
+            <span class="badge" [class]="cliente.estadoClase">
+              {{ cliente.estado }}
+            </span>
+          </td>
+          <td>
+            <button class="action-button" type="button">
+              <ion-icon name="ellipsis-horizontal-outline"></ion-icon>
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && clientesFiltrados.length === 0">
+          <td colspan="7" class="empty-table">
+            No hay clientes para mostrar.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="table-footer" *ngIf="clientesFiltrados.length > 0">
+      <span>Mostrando {{ rangoInicioClientes }} a {{ rangoFinClientes }} de {{ clientesFiltrados.length }} clientes</span>
+      <div class="pagination">
+        <button type="button" [disabled]="paginaActual === 1" (click)="cambiarPagina(paginaActual - 1)">‹</button>
+        <button type="button" *ngFor="let pagina of totalPaginasArray" 
+                [class.active]="pagina === paginaActual" (click)="cambiarPagina(pagina)">{{ pagina }}</button>
+        <button type="button" [disabled]="paginaActual === totalPaginas" (click)="cambiarPagina(paginaActual + 1)">›</button>
+      </div>
+    </div>
+
   </section>
 
-  <ion-card *ngIf="loading">
-    <ion-card-content>
-      Cargando clientes...
-    </ion-card-content>
-  </ion-card>
+  <div class="modal-backdrop" *ngIf="mostrarModalNuevoCliente">
+    <section class="modal-card nuevo-cliente-modal">
+      <header class="modal-header">
+        <div>
+          <h2>Nuevo cliente</h2>
+          <p>Registra un nuevo cliente en el sistema.</p>
+        </div>
+        <button class="modal-close" type="button" (click)="cerrarModalNuevoCliente()">×</button>
+      </header>
 
-  <ion-card *ngIf="error">
-    <ion-card-content class="error-message">
-      {{ error }}
-    </ion-card-content>
-  </ion-card>
+      <div class="modal-body">
+        <div class="form-grid">
+          <label class="form-field full">
+            <span>Nombre</span>
+            <input type="text" [(ngModel)]="nuevoCliente.nombre" placeholder="Ej: Juan Pérez" />
+          </label>
 
-  <ion-card *ngIf="!loading && !error && clientes.length === 0">
-    <ion-card-content>
-      Sin registros.
-    </ion-card-content>
-  </ion-card>
+          <label class="form-field">
+            <span>Documento</span>
+            <input type="text" [(ngModel)]="nuevoCliente.documento" placeholder="Ej: 12345678-9" />
+          </label>
 
-  <section class="cards-grid" *ngIf="!loading && clientes.length > 0">
-    <ion-card class="data-card" *ngFor="let cliente of clientes">
-      <ion-card-header>
-        <ion-card-title>
-          {{ cliente.nombre || 'Cliente sin nombre' }}
-        </ion-card-title>
+          <label class="form-field">
+            <span>Tipo</span>
+            <select [(ngModel)]="nuevoCliente.tipo">
+              <option>Persona</option>
+              <option>Empresa</option>
+            </select>
+          </label>
 
-        <ion-card-subtitle>
-          ID: {{ obtenerId(cliente) }}
-        </ion-card-subtitle>
-      </ion-card-header>
+          <label class="form-field full">
+            <span>Correo</span>
+            <input type="email" [(ngModel)]="nuevoCliente.correo" placeholder="Ej: juan@example.com" />
+          </label>
 
-      <ion-card-content>
-        <div class="row">
-          <span>Tipo</span>
-          <strong>{{ cliente.nombreTipoCliente || 'No informado' }}</strong>
+          <label class="form-field full">
+            <span>Teléfono</span>
+            <input type="text" [(ngModel)]="nuevoCliente.telefono" placeholder="Ej: +56912345678" />
+          </label>
         </div>
 
-        <div class="row">
-          <span>Razón social / Apellido</span>
-          <strong>{{ cliente.apellidoRazonSocial || 'No informado' }}</strong>
-        </div>
+        <div class="modal-error" *ngIf="errorModal">{{ errorModal }}</div>
+      </div>
 
-        <div class="row">
-          <span>Documento</span>
-          <strong>{{ cliente.documento || 'No informado' }}</strong>
-        </div>
-
-        <div class="row">
-          <span>Correo</span>
-          <strong>{{ cliente.correo || 'No informado' }}</strong>
-        </div>
-
-        <div class="row">
-          <span>Teléfono</span>
-          <strong>{{ cliente.telefono || 'No informado' }}</strong>
-        </div>
-
-        <div class="status-row">
-          <ion-badge [color]="cliente.estado === 'ACTIVO' ? 'success' : 'medium'">
-            {{ cliente.estado || 'SIN ESTADO' }}
-          </ion-badge>
-        </div>
-      </ion-card-content>
-    </ion-card>
-  </section>
-</ion-content>
+      <footer class="modal-footer">
+        <button class="secondary-button" type="button" (click)="cerrarModalNuevoCliente()">Cancelar</button>
+        <button class="primary-button" type="button" (click)="crearNuevoCliente()" [disabled]="creadoCliente">
+          {{ creadoCliente ? 'Creando...' : 'Crear cliente' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+</section>

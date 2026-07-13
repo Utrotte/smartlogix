@@ -1,24 +1,114 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Pagos</ion-title>
-  </ion-toolbar>
-</ion-header>
-<ion-content class="ion-padding">
-  <p>Listado de pagos (mostrar JSON si DTO desconocido)</p>
-  <div class="actions">
-    <ion-button (click)="load()">Actualizar</ion-button>
-    <ion-button routerLink="/dashboard">Volver al Dashboard</ion-button>
+<section class="pagos-page">
+  <div class="page-header pagos-header">
+    <div>
+      <h1 class="page-title">Pagos</h1>
+      <p class="page-subtitle">Gestión y validación de pagos</p>
+    </div>
+
+    <div class="pagos-kpis">
+      <article class="mini-kpi">
+        <div class="mini-icon green">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Pagos aprobados</span>
+          <strong>{{ pagosAprobados }}</strong>
+        </div>
+      </article>
+
+      <article class="mini-kpi">
+        <div class="mini-icon yellow">
+          <ion-icon name="card-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Pagos pendientes</span>
+          <strong>{{ pagosPendientes }}</strong>
+        </div>
+      </article>
+
+      <article class="mini-kpi">
+        <div class="mini-icon blue">
+          <ion-icon name="card-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Monto pendiente</span>
+          <strong>${{ montoPendiente | number:'1.0-0' }}</strong>
+        </div>
+      </article>
+    </div>
   </div>
-  <div *ngIf="loading" class="center"><ion-spinner></ion-spinner></div>
-  <div *ngIf="error" class="error">{{ error }}</div>
-  <div *ngIf="!loading && items.length === 0" class="empty">Sin registros</div>
-  <ion-list *ngIf="!loading && items.length > 0">
-    <ion-item *ngFor="let p of items">
-      <ion-card>
-        <ion-card-content>
-          <pre>{{ p | json }}</pre>
-        </ion-card-content>
-      </ion-card>
-    </ion-item>
-  </ion-list>
-</ion-content>
+
+  <div class="loading-state" *ngIf="cargando">
+    Cargando pagos desde el backend...
+  </div>
+
+  <div class="error-state" *ngIf="mensajeError">
+    {{ mensajeError }}
+  </div>
+
+  <section class="filters-row pagos-filters">
+    <div class="smart-input search-filter">
+      <ion-icon name="search-outline"></ion-icon>
+      <input
+        type="text"
+        placeholder="Buscar por ID pago, pedido, cliente o referencia..."
+        [(ngModel)]="busqueda"
+        (ngModelChange)="paginaActual = 1"
+      />
+    </div>
+  </section>
+
+  <section class="table-card pagos-table-card">
+    <table class="smart-table">
+      <thead>
+        <tr>
+          <th>ID Pago</th>
+          <th>ID Pedido</th>
+          <th>Cliente</th>
+          <th>Método</th>
+          <th>Monto</th>
+          <th>Estado</th>
+          <th>Referencia</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let pago of pagosPaginados">
+          <td><a class="link">#{{ pago.idPago }}</a></td>
+          <td>#{{ pago.idPedido }}</td>
+          <td>{{ pago.cliente }}</td>
+          <td>{{ pago.metodo }}</td>
+          <td>${{ pago.monto | number:'1.0-0' }}</td>
+          <td>
+            <span class="badge" [class]="pago.estadoClase">
+              {{ pago.estado }}
+            </span>
+          </td>
+          <td>{{ pago.referencia }}</td>
+          <td>
+            <button class="action-button" type="button">
+              <ion-icon name="ellipsis-horizontal-outline"></ion-icon>
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && pagosFiltrados.length === 0">
+          <td colspan="8" class="empty-table">
+            No hay pagos para mostrar.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="table-footer" *ngIf="pagosFiltrados.length > 0">
+      <span>Mostrando {{ rangoInicioPagos }} a {{ rangoFinPagos }} de {{ pagosFiltrados.length }} pagos</span>
+      <div class="pagination">
+        <button type="button" [disabled]="paginaActual === 1" (click)="cambiarPagina(paginaActual - 1)">‹</button>
+        <button type="button" *ngFor="let pagina of paginasPagos"
+                [class.active]="pagina === paginaActual" (click)="cambiarPagina(pagina)">{{ pagina }}</button>
+        <button type="button" [disabled]="paginaActual === totalPaginas" (click)="cambiarPagina(paginaActual + 1)">›</button>
+      </div>
+    </div>
+  </section>
+</section>

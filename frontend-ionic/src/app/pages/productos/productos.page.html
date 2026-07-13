@@ -1,25 +1,177 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Productos</ion-title>
-  </ion-toolbar>
-</ion-header>
-<ion-content class="ion-padding">
-  <p>Listado de productos</p>
-  <div class="actions">
-    <ion-button (click)="load()">Actualizar</ion-button>
-    <ion-button routerLink="/dashboard">Volver al Dashboard</ion-button>
-  </div>
-  <div *ngIf="loading" class="center"><ion-spinner></ion-spinner></div>
-  <div *ngIf="error" class="error">{{ error }}</div>
-  <div *ngIf="!loading && items.length === 0" class="empty">Sin registros</div>
+<section class="productos-page">
+  <div class="page-header productos-header">
+    <div>
+      <h1 class="page-title">Catálogo de Productos</h1>
+      <p class="page-subtitle">Gestión de catálogo y existencias</p>
+    </div>
 
-  <ion-list *ngIf="!loading && items.length > 0">
-    <ion-item *ngFor="let p of items">
-      <ion-label>
-        <h3>{{ p.idProducto }} - {{ p.codigoSku }} - {{ p.nombre }}</h3>
-        <p>{{ p.descripcion }}</p>
-        <p>Precio: {{ p.precioActual }} | Estado: {{ p.estado }}</p>
-      </ion-label>
-    </ion-item>
-  </ion-list>
-</ion-content>
+    <div class="productos-kpis">
+      <article class="mini-kpi">
+        <div class="mini-icon green">
+          <ion-icon name="pricetag-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Productos activos</span>
+          <strong>{{ productosActivos }}</strong>
+        </div>
+      </article>
+
+      <article class="mini-kpi">
+        <div class="mini-icon blue">
+          <ion-icon name="pricetag-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Categorías</span>
+          <strong>{{ totalCategorias }}</strong>
+        </div>
+      </article>
+
+      <article class="mini-kpi">
+        <div class="mini-icon red">
+          <ion-icon name="pricetag-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Stock crítico</span>
+          <strong>{{ stockCritico }}</strong>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="loading-state" *ngIf="cargando">
+    Cargando productos desde el backend...
+  </div>
+
+  <div class="error-state" *ngIf="mensajeError">
+    {{ mensajeError }}
+  </div>
+
+  <section class="filters-row productos-filters">
+    <div class="smart-input search-filter">
+      <ion-icon name="search-outline"></ion-icon>
+      <input
+        type="text"
+        placeholder="Buscar por nombre, categoría o marca..."
+        [(ngModel)]="busqueda"
+        (ngModelChange)="paginaActual = 1"
+      />
+    </div>
+
+    <button class="smart-button nuevo-producto" type="button" (click)="abrirModalNuevoProducto()">
+      <ion-icon name="add-outline"></ion-icon>
+      Nuevo producto
+    </button>
+  </section>
+
+  <section class="table-card productos-table-card">
+    <table class="smart-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Categoría</th>
+          <th>Marca</th>
+          <th>Precio</th>
+          <th>Stock</th>
+          <th>Estado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let producto of productosPaginados">
+          <td><a class="link">#{{ producto.idProducto }}</a></td>
+          <td>{{ producto.nombre }}</td>
+          <td>{{ producto.categoria }}</td>
+          <td>{{ producto.marca }}</td>
+          <td>${{ producto.precio | number:'1.0-0' }}</td>
+          <td>{{ producto.stock }} unidades</td>
+          <td>
+            <span class="badge" [class]="producto.estadoClase">
+              {{ producto.estado }}
+            </span>
+          </td>
+          <td>
+            <button class="action-button" type="button">
+              <ion-icon name="ellipsis-horizontal-outline"></ion-icon>
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && productosFiltrados.length === 0">
+          <td colspan="8" class="empty-table">
+            No hay productos para mostrar.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="table-footer" *ngIf="productosFiltrados.length > 0">
+      <span>Mostrando {{ rangoInicioProductos }} a {{ rangoFinProductos }} de {{ productosFiltrados.length }} productos</span>
+      <div class="pagination">
+        <button type="button" [disabled]="paginaActual === 1" (click)="cambiarPagina(paginaActual - 1)">‹</button>
+        <button type="button" *ngFor="let pagina of paginasProductos"
+                [class.active]="pagina === paginaActual" (click)="cambiarPagina(pagina)">{{ pagina }}</button>
+        <button type="button" [disabled]="paginaActual === totalPaginas" (click)="cambiarPagina(paginaActual + 1)">›</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" *ngIf="mostrarModalNuevoProducto">
+    <section class="modal-card nuevo-producto-modal">
+      <header class="modal-header">
+        <div>
+          <h2>Nuevo producto</h2>
+          <p>Registra un nuevo producto en el catálogo.</p>
+        </div>
+        <button class="modal-close" type="button" (click)="cerrarModalNuevoProducto()">×</button>
+      </header>
+
+      <div class="modal-body">
+        <div class="form-grid">
+          <label class="form-field full">
+            <span>Nombre</span>
+            <input type="text" [(ngModel)]="nuevoProducto.nombre" placeholder="Ej: Parlante Bluetooth" />
+          </label>
+
+          <label class="form-field">
+            <span>Categoría</span>
+            <input type="text" [(ngModel)]="nuevoProducto.categoria" placeholder="Ej: Electrónica" />
+          </label>
+
+          <label class="form-field">
+            <span>Marca</span>
+            <input type="text" [(ngModel)]="nuevoProducto.marca" placeholder="Ej: Samsung" />
+          </label>
+
+          <label class="form-field">
+            <span>Precio</span>
+            <input type="number" [(ngModel)]="nuevoProducto.precio" placeholder="Ej: 29999" />
+          </label>
+
+          <label class="form-field">
+            <span>Stock</span>
+            <input type="number" [(ngModel)]="nuevoProducto.stock" placeholder="Ej: 100" />
+          </label>
+
+          <label class="form-field">
+            <span>Estado</span>
+            <select [(ngModel)]="nuevoProducto.estado">
+              <option>ACTIVO</option>
+              <option>INACTIVO</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="modal-error" *ngIf="errorModal">{{ errorModal }}</div>
+      </div>
+
+      <footer class="modal-footer">
+        <button class="secondary-button" type="button" (click)="cerrarModalNuevoProducto()">Cancelar</button>
+        <button class="primary-button" type="button" (click)="crearNuevoProducto()" [disabled]="creadoProducto">
+          {{ creadoProducto ? 'Creando...' : 'Crear producto' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+</section>

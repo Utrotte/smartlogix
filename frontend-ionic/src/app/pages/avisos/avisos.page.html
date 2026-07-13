@@ -1,32 +1,113 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Avisos</ion-title>
-  </ion-toolbar>
-</ion-header>
+<section class="avisos-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Avisos</h1>
+      <p class="page-subtitle">Alertas y notificaciones operativas del sistema</p>
+    </div>
 
-<ion-content class="ion-padding">
-  <p>Listado de avisos del sistema.</p>
+    <div class="envios-kpis">
+      <article class="mini-kpi">
+        <div class="mini-icon red">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Críticos</span>
+          <strong>{{ avisosCriticos }}</strong>
+        </div>
+      </article>
 
-  <div class="actions">
-    <ion-button (click)="load()">Actualizar</ion-button>
-    <ion-button routerLink="/pedidos">Ir a Pedidos</ion-button>
-    <ion-button routerLink="/dashboard">Volver al Dashboard</ion-button>
+      <article class="mini-kpi">
+        <div class="mini-icon yellow">
+          <ion-icon name="warning-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Advertencias</span>
+          <strong>{{ avisosAdvertencia }}</strong>
+        </div>
+      </article>
+
+      <article class="mini-kpi">
+        <div class="mini-icon blue">
+          <ion-icon name="notifications-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Total avisos</span>
+          <strong>{{ avisos.length }}</strong>
+        </div>
+      </article>
+    </div>
   </div>
 
-  <div *ngIf="loading" class="center"><ion-spinner></ion-spinner></div>
-  <div *ngIf="error" class="error">{{ error }}</div>
-  <div *ngIf="!loading && avisos.length === 0" class="empty">Sin registros</div>
+  <div class="loading-state" *ngIf="cargando">
+    Cargando avisos desde el backend...
+  </div>
 
-  <ion-list *ngIf="!loading && avisos.length > 0">
-    <ion-item *ngFor="let a of avisos">
-      <ion-label>
-        <h3>{{ a.tipo_aviso }} - {{ a.canal }}</h3>
-        <p><strong>Asunto:</strong> {{ a.asunto }}</p>
-        <p><strong>Mensaje:</strong> {{ a.mensaje }}</p>
-        <p><strong>Estado:</strong> {{ a.estado_aviso }}</p>
-        <p><strong>Referencia:</strong> {{ a.tipo_referencia }} / {{ a.id_referencia }}</p>
-        <p><small>{{ a.fecha_creacion }}</small></p>
-      </ion-label>
-    </ion-item>
-  </ion-list>
-</ion-content>
+  <div class="error-state" *ngIf="mensajeError">
+    {{ mensajeError }}
+  </div>
+
+  <section class="filters-row">
+    <div class="smart-input search-filter">
+      <ion-icon name="search-outline"></ion-icon>
+      <input
+        type="text"
+        placeholder="Buscar por título, mensaje o tipo..."
+        [(ngModel)]="busqueda"
+        (ngModelChange)="paginaActual = 1"
+      />
+    </div>
+  </section>
+
+  <section class="table-card">
+    <table class="smart-table">
+      <thead>
+        <tr>
+          <th>Tipo</th>
+          <th>Título</th>
+          <th>Mensaje</th>
+          <th>Canal</th>
+          <th>Estado</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let aviso of avisosPaginados">
+          <td>
+            <span class="badge" [class]="aviso.tipoClase">
+              <ion-icon [name]="aviso.tipoIcon" style="margin-right:4px;vertical-align:middle;"></ion-icon>
+              {{ aviso.tipo }}
+            </span>
+          </td>
+          <td><strong>{{ aviso.titulo }}</strong></td>
+          <td class="aviso-mensaje">{{ aviso.mensaje }}</td>
+          <td>{{ aviso.canal }}</td>
+          <td>
+            <span class="badge" [class]="aviso.estadoClase">{{ aviso.estado }}</span>
+          </td>
+          <td>{{ aviso.fecha }}</td>
+        </tr>
+
+        <tr *ngIf="!cargando && avisosFiltrados.length === 0">
+          <td colspan="6" class="empty-table">
+            No hay alertas operativas.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="table-footer" *ngIf="avisosFiltrados.length > 0">
+      <span>Mostrando {{ rangoInicio }} a {{ rangoFin }} de {{ avisosFiltrados.length }} avisos</span>
+      <div class="pagination">
+        <button type="button" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1">‹</button>
+        <button
+          type="button"
+          *ngFor="let pagina of paginasArray"
+          [class.active]="pagina === paginaActual"
+          (click)="cambiarPagina(pagina)"
+        >{{ pagina }}</button>
+        <button type="button" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas">›</button>
+      </div>
+    </div>
+  </section>
+</section>

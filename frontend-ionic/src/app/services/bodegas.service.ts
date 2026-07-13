@@ -6,7 +6,15 @@ import { Observable } from 'rxjs';
 export class BodegasService {
   constructor(private api: ApiService) {}
 
-  listarBodegas(): Observable<any[]> {
-    return this.api.get<any[]>('/bodegas');
+  listarBodegas(): Observable<any> {
+    return this.api.get('/bodegas');
+  }
+
+  crearBodega(datos: any): Observable<any> {
+    return this.api.post('/bodegas', datos);
+  }
+
+  obtenerBodega(id: number): Observable<any> {
+    return this.api.get(`/bodegas/${id}`);
   }
 }

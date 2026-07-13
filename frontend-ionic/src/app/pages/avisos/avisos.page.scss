@@ -1,4 +1,8 @@
-.center { text-align:center; margin-top:12px }
-.actions { display:flex; gap:8px; margin-bottom:12px }
-.error { color: var(--ion-color-danger); margin:12px 0 }
-.empty { color: var(--ion-color-medium); margin:12px 0 }
+// Avisos - estilos específicos de página
+.avisos-page {
+  .envios-kpis {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+}

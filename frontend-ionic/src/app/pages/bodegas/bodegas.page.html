@@ -1,24 +1,161 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Bodegas</ion-title>
-  </ion-toolbar>
-</ion-header>
-<ion-content class="ion-padding">
-  <p>Listado de bodegas</p>
-  <div class="actions">
-    <ion-button (click)="load()">Actualizar</ion-button>
-    <ion-button routerLink="/dashboard">Volver al Dashboard</ion-button>
+<section class="bodegas-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Bodegas</h1>
+      <p class="page-subtitle">Gestión de bodegas y ubicaciones</p>
+    </div>
+
+    <div class="envios-kpis">
+      <article class="mini-kpi">
+        <div class="mini-icon green">
+          <ion-icon name="business-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Bodegas activas</span>
+          <strong>{{ bodegasActivas }}</strong>
+        </div>
+      </article>
+      <article class="mini-kpi">
+        <div class="mini-icon blue">
+          <ion-icon name="business-outline"></ion-icon>
+        </div>
+        <div>
+          <span>Total bodegas</span>
+          <strong>{{ bodegas.length }}</strong>
+        </div>
+      </article>
+    </div>
   </div>
-  <div *ngIf="loading" class="center"><ion-spinner></ion-spinner></div>
-  <div *ngIf="error" class="error">{{ error }}</div>
-  <div *ngIf="!loading && items.length === 0" class="empty">Sin registros</div>
-  <ion-list *ngIf="!loading && items.length > 0">
-    <ion-item *ngFor="let b of items">
-      <ion-label>
-        <h3>{{ b.id }} - {{ b.nombre }}</h3>
-        <p>{{ b.direccion }}</p>
-        <p>Activo: {{ b.activo }}</p>
-      </ion-label>
-    </ion-item>
-  </ion-list>
-</ion-content>
+
+  <div class="loading-state" *ngIf="cargando">
+    Cargando bodegas desde el backend...
+  </div>
+
+  <div class="error-state" *ngIf="mensajeError">
+    {{ mensajeError }}
+  </div>
+
+  <section class="filters-row">
+    <div class="smart-input search-filter">
+      <ion-icon name="search-outline"></ion-icon>
+      <input
+        type="text"
+        placeholder="Buscar por nombre, ciudad o región..."
+        [(ngModel)]="busqueda"
+        (ngModelChange)="paginaActual = 1"
+      />
+    </div>
+
+    <button class="smart-button" type="button" (click)="abrirModal()">
+      <ion-icon name="add-outline"></ion-icon>
+      Nueva bodega
+    </button>
+  </section>
+
+  <section class="table-card">
+    <table class="smart-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Dirección</th>
+          <th>Ciudad</th>
+          <th>Región</th>
+          <th>Capacidad</th>
+          <th>Estado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let bodega of bodegasPaginadas">
+          <td><a class="link">#{{ bodega.idBodega }}</a></td>
+          <td>{{ bodega.nombre }}</td>
+          <td>{{ bodega.direccion }}</td>
+          <td>{{ bodega.ciudad }}</td>
+          <td>{{ bodega.region }}</td>
+          <td>{{ bodega.capacidad > 0 ? bodega.capacidad + ' u.' : 'N/A' }}</td>
+          <td>
+            <span class="badge" [class]="bodega.estadoClase">{{ bodega.estado }}</span>
+          </td>
+          <td>
+            <button class="action-button" type="button">
+              <ion-icon name="ellipsis-horizontal-outline"></ion-icon>
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!cargando && bodegasFiltradas.length === 0">
+          <td colspan="8" class="empty-table">
+            No hay bodegas para mostrar.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="table-footer" *ngIf="bodegasFiltradas.length > 0">
+      <span>Mostrando {{ rangoInicio }} a {{ rangoFin }} de {{ bodegasFiltradas.length }} bodegas</span>
+      <div class="pagination">
+        <button type="button" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1">‹</button>
+        <button
+          type="button"
+          *ngFor="let pagina of paginasArray"
+          [class.active]="pagina === paginaActual"
+          (click)="cambiarPagina(pagina)"
+        >{{ pagina }}</button>
+        <button type="button" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas">›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal Nueva Bodega -->
+  <div class="modal-backdrop" *ngIf="mostrarModalNueva">
+    <section class="modal-card">
+      <header class="modal-header">
+        <div>
+          <h2>Nueva bodega</h2>
+          <p>Registra una bodega en el sistema.</p>
+        </div>
+        <button class="modal-close" type="button" (click)="cerrarModal()">×</button>
+      </header>
+
+      <div class="modal-body">
+        <div class="form-grid">
+          <label class="form-field full">
+            <span>Nombre de la bodega</span>
+            <input type="text" [(ngModel)]="nuevaBodega.nombre" placeholder="Ej: Bodega Central Santiago" />
+          </label>
+
+          <label class="form-field full">
+            <span>Dirección</span>
+            <input type="text" [(ngModel)]="nuevaBodega.direccion" placeholder="Ej: Av. Pajaritos 1234" />
+          </label>
+
+          <label class="form-field">
+            <span>Ciudad</span>
+            <input type="text" [(ngModel)]="nuevaBodega.ciudad" placeholder="Ej: Santiago" />
+          </label>
+
+          <label class="form-field">
+            <span>Región</span>
+            <input type="text" [(ngModel)]="nuevaBodega.region" placeholder="Ej: Región Metropolitana" />
+          </label>
+
+          <label class="form-field full">
+            <span>Capacidad máxima</span>
+            <input type="number" min="0" [(ngModel)]="nuevaBodega.capacidadMaxima" placeholder="Ej: 1000" />
+          </label>
+        </div>
+
+        <div class="modal-error" *ngIf="errorModal">{{ errorModal }}</div>
+      </div>
+
+      <footer class="modal-footer">
+        <button class="secondary-button" type="button" (click)="cerrarModal()">Cancelar</button>
+        <button class="primary-button" type="button" (click)="crearBodega()" [disabled]="creando">
+          {{ creando ? 'Creando...' : 'Crear bodega' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+</section>
