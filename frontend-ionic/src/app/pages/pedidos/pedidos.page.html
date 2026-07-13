@@ -1,249 +1,76 @@
-<section class="pedidos-page">
-  <div class="page-header pedidos-header">
-    <div>
-      <h1 class="page-title">Pedidos</h1>
-      <p class="page-subtitle">Gestión del ciclo de pedidos</p>
-    </div>
+<section class="operations-page">
+  <header class="page-heading">
+    <div><span class="eyebrow">Centro de operaciones</span><h1>Gestión de pedidos</h1><p>Selecciona al cliente y los productos por su nombre; SmartLogix gestiona los identificadores internos.</p></div>
+    <button class="refresh" type="button" (click)="cargarOperacion()">↻ Sincronizar</button>
+  </header>
 
-    <div class="pedidos-kpis">
-      <article class="mini-kpi">
-        <div class="mini-icon orange">
-          <ion-icon name="clipboard-outline"></ion-icon>
-        </div>
-        <div>
-          <span>Pedidos pendientes</span>
-          <strong>{{ pedidosPendientes }}</strong>
-          <small>según estado actual</small>
-        </div>
-      </article>
-
-      <article class="mini-kpi">
-        <div class="mini-icon green">
-          <ion-icon name="checkmark-circle-outline"></ion-icon>
-        </div>
-        <div>
-          <span>Pedidos aprobados</span>
-          <strong>{{ pedidosAprobados }}</strong>
-          <small>según pagos aprobados</small>
-        </div>
-      </article>
-
-      <article class="mini-kpi">
-        <div class="mini-icon blue">
-          <ion-icon name="bus-outline"></ion-icon>
-        </div>
-        <div>
-          <span>Pedidos enviados</span>
-          <strong>{{ pedidosEnviados }}</strong>
-          <small>según estado/envío</small>
-        </div>
-      </article>
-    </div>
+  <div class="flow-strip">
+    <div class="flow-step done"><b>1</b><span><strong>Inventario</strong><small>Validación de stock</small></span></div>
+    <i></i><div class="flow-step active"><b>2</b><span><strong>Pedido</strong><small>Reserva automática</small></span></div>
+    <i></i><div class="flow-step"><b>3</b><span><strong>Despacho</strong><small>Programación de envío</small></span></div>
   </div>
 
-  <div class="loading-state" *ngIf="cargando">
-    Cargando pedidos desde el backend...
-  </div>
-
-  <div class="error-state" *ngIf="mensajeError">
-    {{ mensajeError }}
-  </div>
-
-  <section class="filters-row pedidos-filters">
-    <div class="smart-input search-filter">
-      <ion-icon name="search-outline"></ion-icon>
-      <input
-        type="text"
-        placeholder="Buscar por ID, cliente o referencia..."
-        [(ngModel)]="busqueda"
-        (ngModelChange)="paginaActual = 1"
-      />
-    </div>
-
-    <div class="smart-select">
-      <label>Estado</label>
-      <select [(ngModel)]="estadoSeleccionado" (ngModelChange)="paginaActual = 1">
-        <option>Todos los estados</option>
-        <option>Pendiente</option>
-        <option>En preparación</option>
-        <option>Enviado</option>
-        <option>Entregado</option>
-        <option>Cancelado</option>
-      </select>
-    </div>
-
-    <div class="smart-select date-filter">
-      <label>Fecha</label>
-      <div>
-        <ion-icon name="calendar-outline"></ion-icon>
-        <span>Periodo actual</span>
-      </div>
-    </div>
-
-    <button class="smart-button nuevo-pedido" type="button" (click)="abrirModalNuevoPedido()">
-      <ion-icon name="add-outline"></ion-icon>
-      Nuevo pedido
-    </button>
-  </section>
-
-  <section class="table-card pedidos-table-card">
-    <table class="smart-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Cliente</th>
-          <th>Fecha</th>
-          <th>Estado</th>
-          <th>Pago</th>
-          <th>Total</th>
-          <th>Acción</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr *ngFor="let pedido of pedidosPaginados">
-          <td>
-            <a class="link">{{ pedido.codigoPedido }}</a>
-          </td>
-
-          <td>{{ pedido.cliente }}</td>
-
-          <td>{{ pedido.fecha }}</td>
-
-          <td>
-            <span class="badge" [class]="pedido.estadoClase">
-              {{ pedido.estado }}
-            </span>
-          </td>
-
-          <td>
-            <span class="badge" [class]="pedido.estadoPagoClase">
-              {{ pedido.estadoPago }}
-            </span>
-          </td>
-
-          <td>{{ pedido.total }}</td>
-
-          <td>
-            <button class="action-button" type="button">
-              <ion-icon name="ellipsis-horizontal-outline"></ion-icon>
-            </button>
-          </td>
-        </tr>
-
-        <tr *ngIf="!cargando && pedidosFiltrados.length === 0">
-          <td colspan="7" class="empty-table">
-            No hay pedidos para mostrar.
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="table-footer">
-      <span>
-        Mostrando {{ rangoInicio }} a {{ rangoFin }} de {{ pedidosFiltrados.length }} pedidos
-      </span>
-
-      <div class="pagination">
-        <button type="button" (click)="cambiarPagina(paginaActual - 1)">
-          ‹
-        </button>
-
-        <button
-          type="button"
-          *ngFor="let pagina of paginas"
-          [class.active]="pagina === paginaActual"
-          (click)="cambiarPagina(pagina)"
-        >
-          {{ pagina }}
-        </button>
-
-        <button type="button" (click)="cambiarPagina(paginaActual + 1)">
-          ›
-        </button>
-      </div>
-    </div>
-    <div class="modal-backdrop" *ngIf="mostrarModalNuevoPedido">
-  <section class="modal-card nuevo-pedido-modal">
-    <header class="modal-header">
-      <div>
-        <h2>Nuevo pedido</h2>
-        <p>Completa los datos para registrar un nuevo pedido.</p>
-      </div>
-
-      <button class="modal-close" type="button" (click)="cerrarModalNuevoPedido()">
-        ×
-      </button>
-    </header>
-
-    <div class="modal-body">
+  <div class="workspace-grid">
+    <article class="panel order-form">
+      <div class="panel-title"><div><span>Nueva orden</span><h2>Datos comerciales</h2></div><span class="secure">● Integración activa</span></div>
       <div class="form-grid">
-        <label class="form-field">
-          <span>ID cliente</span>
-          <input
-            type="number"
-            min="1"
-            [(ngModel)]="nuevoPedido.idCliente"
-            placeholder="Ej: 1"
-          />
+        <label>Cliente
+          <select [(ngModel)]="idCliente">
+            <option *ngFor="let cliente of clientes" [ngValue]="cliente.idCliente ?? cliente.id">{{ cliente.nombre || cliente.apellidoRazonSocial }} · {{ cliente.documento }}</option>
+          </select>
         </label>
-
-        <label class="form-field">
-          <span>ID producto</span>
-          <input
-            type="number"
-            min="1"
-            [(ngModel)]="nuevoPedido.idProducto"
-            placeholder="Ej: 1"
-          />
+        <label>Producto y ubicación
+          <select [(ngModel)]="posicionSeleccionada" (ngModelChange)="actualizarPosicion()">
+            <option *ngFor="let e of existencias" [ngValue]="e.idProducto + '|' + e.idBodega">{{ nombreProducto(e.idProducto) }} · {{ skuProducto(e.idProducto) }} · {{ nombreBodega(e.idBodega) }}</option>
+          </select>
         </label>
-
-        <label class="form-field">
-          <span>ID bodega</span>
-          <input
-            type="number"
-            min="1"
-            [(ngModel)]="nuevoPedido.idBodega"
-            placeholder="Ej: 1"
-          />
-        </label>
-
-        <label class="form-field">
-          <span>Cantidad</span>
-          <input
-            type="number"
-            min="1"
-            [(ngModel)]="nuevoPedido.cantidad"
-            placeholder="Ej: 2"
-          />
-        </label>
-
-        <label class="form-field full">
-          <span>Precio unitario</span>
-          <input
-            type="number"
-            min="1"
-            [(ngModel)]="nuevoPedido.precioUnitario"
-            placeholder="Ej: 25990"
-          />
-        </label>
+        <label>Cantidad <input type="number" min="1" [(ngModel)]="cantidad"></label>
+        <label>Precio unitario <input type="number" min="1" [(ngModel)]="precioUnitario"></label>
       </div>
-
-      <div class="modal-error" *ngIf="errorModal">
-        {{ errorModal }}
+      <div class="stock-check" [class.invalid]="!stockSuficiente">
+        <span>Disponibilidad en {{ nombreBodega(idBodega) }}</span><strong>{{ stockDisponible }} unidades</strong><small>{{ stockSuficiente ? 'Stock confirmado para reservar' : 'Ajusta la cantidad solicitada' }}</small>
       </div>
+      <div class="order-total"><span>Total estimado</span><strong>{{ totalPedido | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong></div>
+      <button class="primary-action" type="button" (click)="crearPedido()" [disabled]="creating || !stockSuficiente || !idCliente">
+        {{ creating ? 'Procesando reserva...' : 'Confirmar pedido y reservar stock' }}
+      </button>
+    </article>
+
+    <aside class="panel inventory-summary">
+      <div class="panel-title"><div><span>Inventario conectado</span><h2>Disponibilidad por producto</h2></div></div>
+      <div class="inventory-row" *ngFor="let e of existencias | slice:0:5">
+        <div class="product-icon">▣</div><div><strong>{{ nombreProducto(e.idProducto) }}</strong><small>{{ nombreBodega(e.idBodega) }} · {{ skuProducto(e.idProducto) }}</small></div>
+        <span><b>{{ e.stockDisponible }}</b><small>disponibles</small></span>
+      </div>
+      <button class="secondary-action" type="button" (click)="goInventario()">Abrir inventario completo</button>
+    </aside>
+  </div>
+
+  <article class="panel dispatch-planner" *ngIf="pedidoParaEnvio">
+    <div class="panel-title"><div><span>Planificación de despacho</span><h2>Asignar envío para {{ nombreCliente(pedidoParaEnvio.idCliente) }}</h2></div><button class="close-planner" type="button" (click)="pedidoParaEnvio = null">×</button></div>
+    <div class="planner-grid">
+      <label>Transportista<select [(ngModel)]="planEnvio.idTransportista" (ngModelChange)="planEnvio.idRuta = 0"><option *ngFor="let t of transportistas" [ngValue]="t.idTransportista">{{ t.nombre }} · {{ t.tipoVehiculo }} · {{ t.puntualidad }}% puntualidad</option></select></label>
+      <label>Ruta de distribución<select [(ngModel)]="planEnvio.idRuta"><option *ngFor="let ruta of rutasDisponibles()" [ngValue]="ruta.idRuta">{{ ruta.nombre }} · {{ ruta.distanciaKm }} km · {{ ruta.tiempoEstimado }}</option></select></label>
+      <label>Entrega estimada <input type="datetime-local" [(ngModel)]="planEnvio.fechaEstimadaEntrega"></label>
+      <label>Instrucciones <input type="text" [(ngModel)]="planEnvio.observacion"></label>
     </div>
+    <div class="planner-summary"><span>Orden #SLX-{{ pedidoParaEnvio.id }}</span><strong>{{ pedidoParaEnvio.total | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong><button class="primary-action" type="button" (click)="confirmarEnvio()" [disabled]="!planEnvio.idRuta">Confirmar programación</button></div>
+  </article>
 
-    <footer class="modal-footer">
-      <button class="secondary-button" type="button" (click)="cerrarModalNuevoPedido()">
-        Cancelar
-      </button>
-
-      <button class="primary-button" type="button" (click)="crearNuevoPedido()" [disabled]="creandoPedido">
-        {{ creandoPedido ? 'Creando...' : 'Crear pedido' }}
-      </button>
-    </footer>
-  </section>
-</div>
-  </section>
+  <article class="panel orders-table">
+    <div class="panel-title"><div><span>Trazabilidad</span><h2>Pedidos recientes</h2></div><span class="counter">{{ pedidos.length }} órdenes</span></div>
+    <div *ngIf="loading" class="state">Sincronizando operación...</div><div *ngIf="error" class="state error">{{ error }}</div>
+    <table *ngIf="!loading"><thead><tr><th>Orden</th><th>Cliente</th><th>Fecha</th><th>Estado</th><th>Total</th><th>Próxima acción</th></tr></thead>
+      <tbody><tr *ngFor="let p of pedidos">
+        <td><strong>#SLX-{{ p.id }}</strong></td><td><strong>{{ nombreCliente(p.idCliente) }}</strong></td><td>{{ p.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td><span class="status" [ngClass]="claseEstado(p.estadoPedido)">{{ p.estadoPedido.replaceAll('_', ' ') }}</span></td><td>{{ p.total | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+        <td>
+          <button *ngIf="p.estadoPedido === 'CREADO' || p.estadoPedido === 'PENDIENTE_PAGO' || p.estadoPedido === 'PAGO_RECHAZADO'" class="ship-action" type="button" (click)="irPagos()">Validar pago →</button>
+          <button *ngIf="p.estadoPedido === 'PAGO_APROBADO' || p.estadoPedido === 'CONFIRMADO'" class="ship-action" type="button" (click)="iniciarPreparacion(p)">Iniciar preparación →</button>
+          <button *ngIf="p.estadoPedido === 'EN_PREPARACION'" class="ship-action" type="button" (click)="abrirPlanificacion(p)">Planificar despacho →</button>
+          <span *ngIf="p.estadoPedido === 'ENVIO_PROGRAMADO' || p.estadoPedido === 'DESPACHADO'" class="completed-action">Envío coordinado ✓</span>
+        </td>
+      </tr></tbody>
+    </table>
+  </article>
 </section>

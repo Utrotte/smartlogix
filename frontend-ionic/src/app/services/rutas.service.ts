@@ -6,19 +6,8 @@ import { Observable } from 'rxjs';
 export class RutasService {
   constructor(private api: ApiService) {}
 
-  listarRutas(): Observable<any> {
-    return this.api.get('/rutas');
+  listarRutas(): Observable<any[]> {
+    return this.api.get<any[]>('/rutas');
   }
-
-  listarRutasActivas(): Observable<any> {
-    return this.api.get('/rutas/activas');
-  }
-
-  crearRuta(datos: any): Observable<any> {
-    return this.api.post('/rutas', datos);
-  }
-
-  obtenerRutasPorZona(zona: string): Observable<any> {
-    return this.api.get(`/rutas/zona/${zona}`);
-  }
+  crear(data: any): Observable<any> { return this.api.post<any>('/rutas', data); }
 }

@@ -1,9 +1,12 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'frontend-ionic',
-  webDir: 'www'
+  appId: 'cl.smartlogix.app',
+  appName: 'SmartLogix',
+  webDir: 'www',
+  android: {
+    backgroundColor: '#061d35'
+  }
 };
 
 export default config;

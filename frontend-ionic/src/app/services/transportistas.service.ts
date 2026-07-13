@@ -6,23 +6,8 @@ import { Observable } from 'rxjs';
 export class TransportistasService {
   constructor(private api: ApiService) {}
 
-  listarTransportistas(): Observable<any> {
-    return this.api.get('/transportistas');
+  listarTransportistas(): Observable<any[]> {
+    return this.api.get<any[]>('/transportistas');
   }
-
-  listarTransportistasActivos(): Observable<any> {
-    return this.api.get('/transportistas/activos');
-  }
-
-  crearTransportista(datos: any): Observable<any> {
-    return this.api.post('/transportistas', datos);
-  }
-
-  obtenerRutas(): Observable<any> {
-    return this.api.get('/rutas');
-  }
-
-  obtenerTarifas(): Observable<any> {
-    return this.api.get('/tarifas');
-  }
+  crear(data: any): Observable<any> { return this.api.post<any>('/transportistas', data); }
 }

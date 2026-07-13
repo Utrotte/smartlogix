@@ -6,27 +6,15 @@ import { Observable } from 'rxjs';
 export class EnviosService {
   constructor(private api: ApiService) {}
 
-  listarEnvios(): Observable<any> {
-    return this.api.get('/envios');
+  listarEnvios(): Observable<any[]> {
+    return this.api.get<any[]>('/envios');
   }
 
-  crearEnvio(datos: any): Observable<any> {
-    return this.api.post('/envios', datos);
+  crearEnvio(envio: any): Observable<any> {
+    return this.api.post<any>('/envios', envio);
   }
-
-  obtenerEnvio(id: number): Observable<any> {
-    return this.api.get(`/envios/${id}`);
-  }
-
-  obtenerEnviosPorPedido(idPedido: number): Observable<any> {
-    return this.api.get(`/envios/pedido/${idPedido}`);
-  }
-
-  cambiarEstadoEnvio(idEnvio: number, idEstadoEnvio: number): Observable<any> {
-    return this.api.post(`/envios/${idEnvio}/estado/${idEstadoEnvio}`, {});
-  }
-
-  obtenerSeguimientos(idEnvio: number): Observable<any> {
-    return this.api.get(`/envios/${idEnvio}/seguimientos`);
+  cambiarEstado(idEnvio: number, estado: string): Observable<any> {
+    const estados: Record<string, number> = { PROGRAMADO: 1, EN_TRANSITO: 2, ENTREGADO: 3 };
+    return this.api.put<any>(`/envios/${idEnvio}/estado/${estados[estado] || 1}`);
   }
 }

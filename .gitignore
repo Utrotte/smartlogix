@@ -1,0 +1,38 @@
+# Herramientas y archivos temporales locales
+.agents/
+.runtime/
+scripts/
+_backup/
+.codex/
+
+# IDE y sistema operativo
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Java / Maven
+**/target/
+**/.mvn/
+**/mvnw
+**/mvnw.cmd
+*.log
+
+# Node / Angular / Ionic
+**/node_modules/
+frontend-ionic/www/
+frontend-ionic/.angular/
+frontend-ionic/coverage/
+npm-debug.log*
+
+# Plataforma nativa Android generada por Capacitor
+frontend-ionic/android/
+
+# Herramientas de modernizacion locales (no forman parte de la aplicacion)
+.github/modernize/
+
+# Configuración sensible
+**/.env
+**/.env.*
+!**/.env.example

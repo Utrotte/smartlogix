@@ -58,6 +58,11 @@ public class EnvioService {
     }
 
     public Envio crearEnvio(Envio envio) {
+        if (envio.getEstadoEnvio() != null && envio.getEstadoEnvio().getIdEstadoEnvio() != null) {
+            EstadoEnvio estado = estadoEnvioRepository.findById(envio.getEstadoEnvio().getIdEstadoEnvio())
+                    .orElseThrow(() -> new IllegalArgumentException("Estado de envío no válido"));
+            envio.setEstadoEnvio(estado);
+        }
         return envioRepository.save(envio);
     }
 

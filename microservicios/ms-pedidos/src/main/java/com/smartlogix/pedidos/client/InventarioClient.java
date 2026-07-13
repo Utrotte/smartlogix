@@ -6,7 +6,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@FeignClient(name = "MS-INVENTARIO")
+@FeignClient(name = "MS-INVENTARIO", url = "${inventario.service.url:}")
 public interface InventarioClient {
 
     @PostMapping("/api/inventario/reservas")

@@ -1,177 +1,105 @@
-<section class="productos-page">
-  <div class="page-header productos-header">
-    <div>
-      <h1 class="page-title">Catálogo de Productos</h1>
-      <p class="page-subtitle">Gestión de catálogo y existencias</p>
-    </div>
+<ion-header>
+  <ion-toolbar class="smart-toolbar">
+    <ion-title>Productos</ion-title>
+  </ion-toolbar>
+</ion-header>
 
-    <div class="productos-kpis">
-      <article class="mini-kpi">
-        <div class="mini-icon green">
-          <ion-icon name="pricetag-outline"></ion-icon>
-        </div>
-        <div>
-          <span>Productos activos</span>
-          <strong>{{ productosActivos }}</strong>
-        </div>
-      </article>
-
-      <article class="mini-kpi">
-        <div class="mini-icon blue">
-          <ion-icon name="pricetag-outline"></ion-icon>
-        </div>
-        <div>
-          <span>Categorías</span>
-          <strong>{{ totalCategorias }}</strong>
-        </div>
-      </article>
-
-      <article class="mini-kpi">
-        <div class="mini-icon red">
-          <ion-icon name="pricetag-outline"></ion-icon>
-        </div>
-        <div>
-          <span>Stock crítico</span>
-          <strong>{{ stockCritico }}</strong>
-        </div>
-      </article>
-    </div>
-  </div>
-
-  <div class="loading-state" *ngIf="cargando">
-    Cargando productos desde el backend...
-  </div>
-
-  <div class="error-state" *ngIf="mensajeError">
-    {{ mensajeError }}
-  </div>
-
-  <section class="filters-row productos-filters">
-    <div class="smart-input search-filter">
-      <ion-icon name="search-outline"></ion-icon>
-      <input
-        type="text"
-        placeholder="Buscar por nombre, categoría o marca..."
-        [(ngModel)]="busqueda"
-        (ngModelChange)="paginaActual = 1"
-      />
-    </div>
-
-    <button class="smart-button nuevo-producto" type="button" (click)="abrirModalNuevoProducto()">
-      <ion-icon name="add-outline"></ion-icon>
-      Nuevo producto
-    </button>
-  </section>
-
-  <section class="table-card productos-table-card">
-    <table class="smart-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Nombre</th>
-          <th>Categoría</th>
-          <th>Marca</th>
-          <th>Precio</th>
-          <th>Stock</th>
-          <th>Estado</th>
-          <th>Acción</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        <tr *ngFor="let producto of productosPaginados">
-          <td><a class="link">#{{ producto.idProducto }}</a></td>
-          <td>{{ producto.nombre }}</td>
-          <td>{{ producto.categoria }}</td>
-          <td>{{ producto.marca }}</td>
-          <td>${{ producto.precio | number:'1.0-0' }}</td>
-          <td>{{ producto.stock }} unidades</td>
-          <td>
-            <span class="badge" [class]="producto.estadoClase">
-              {{ producto.estado }}
-            </span>
-          </td>
-          <td>
-            <button class="action-button" type="button">
-              <ion-icon name="ellipsis-horizontal-outline"></ion-icon>
-            </button>
-          </td>
-        </tr>
-
-        <tr *ngIf="!cargando && productosFiltrados.length === 0">
-          <td colspan="8" class="empty-table">
-            No hay productos para mostrar.
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="table-footer" *ngIf="productosFiltrados.length > 0">
-      <span>Mostrando {{ rangoInicioProductos }} a {{ rangoFinProductos }} de {{ productosFiltrados.length }} productos</span>
-      <div class="pagination">
-        <button type="button" [disabled]="paginaActual === 1" (click)="cambiarPagina(paginaActual - 1)">‹</button>
-        <button type="button" *ngFor="let pagina of paginasProductos"
-                [class.active]="pagina === paginaActual" (click)="cambiarPagina(pagina)">{{ pagina }}</button>
-        <button type="button" [disabled]="paginaActual === totalPaginas" (click)="cambiarPagina(paginaActual + 1)">›</button>
+<ion-content class="productos-content">
+  <div class="productos-shell">
+    <section class="page-header">
+      <div>
+        <h1>Catálogo de productos</h1>
+        <p>Productos disponibles consumidos desde el microservicio de catálogo.</p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="modal-backdrop" *ngIf="mostrarModalNuevoProducto">
-    <section class="modal-card nuevo-producto-modal">
-      <header class="modal-header">
-        <div>
-          <h2>Nuevo producto</h2>
-          <p>Registra un nuevo producto en el catálogo.</p>
-        </div>
-        <button class="modal-close" type="button" (click)="cerrarModalNuevoProducto()">×</button>
-      </header>
+    <section class="tools">
+      <ion-searchbar
+        placeholder="Buscar por nombre, SKU, marca o categoría"
+        [(ngModel)]="terminoBusqueda"
+        (ionInput)="aplicarFiltro()">
+      </ion-searchbar>
 
-      <div class="modal-body">
-        <div class="form-grid">
-          <label class="form-field full">
-            <span>Nombre</span>
-            <input type="text" [(ngModel)]="nuevoProducto.nombre" placeholder="Ej: Parlante Bluetooth" />
-          </label>
+      <div class="actions">
+        <ion-button size="small" color="success" (click)="mostrarFormulario = !mostrarFormulario">+ Nuevo producto</ion-button>
+        <ion-button size="small" (click)="cargarProductos()">
+          Actualizar
+        </ion-button>
 
-          <label class="form-field">
-            <span>Categoría</span>
-            <input type="text" [(ngModel)]="nuevoProducto.categoria" placeholder="Ej: Electrónica" />
-          </label>
-
-          <label class="form-field">
-            <span>Marca</span>
-            <input type="text" [(ngModel)]="nuevoProducto.marca" placeholder="Ej: Samsung" />
-          </label>
-
-          <label class="form-field">
-            <span>Precio</span>
-            <input type="number" [(ngModel)]="nuevoProducto.precio" placeholder="Ej: 29999" />
-          </label>
-
-          <label class="form-field">
-            <span>Stock</span>
-            <input type="number" [(ngModel)]="nuevoProducto.stock" placeholder="Ej: 100" />
-          </label>
-
-          <label class="form-field">
-            <span>Estado</span>
-            <select [(ngModel)]="nuevoProducto.estado">
-              <option>ACTIVO</option>
-              <option>INACTIVO</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="modal-error" *ngIf="errorModal">{{ errorModal }}</div>
+        <ion-button size="small" fill="outline" (click)="volverDashboard()">
+          Volver al dashboard
+        </ion-button>
       </div>
+    </section>
+    <ion-card *ngIf="mostrarFormulario"><ion-card-header><ion-card-title>Agregar producto al catálogo</ion-card-title></ion-card-header><ion-card-content>
+      <ion-item><ion-label position="stacked">SKU</ion-label><ion-input [(ngModel)]="nuevo.codigoSku"></ion-input></ion-item><ion-item><ion-label position="stacked">Nombre</ion-label><ion-input [(ngModel)]="nuevo.nombre"></ion-input></ion-item><ion-item><ion-label position="stacked">Marca</ion-label><ion-input [(ngModel)]="nuevo.nombreMarca"></ion-input></ion-item><ion-item><ion-label position="stacked">Categoría</ion-label><ion-input [(ngModel)]="nuevo.nombreCategoria"></ion-input></ion-item><ion-item><ion-label position="stacked">Precio CLP</ion-label><ion-input type="number" [(ngModel)]="nuevo.precioActual"></ion-input></ion-item><ion-button expand="block" (click)="crearProducto()" [disabled]="!nuevo.codigoSku || !nuevo.nombre">Guardar producto</ion-button>
+    </ion-card-content></ion-card>
 
-      <footer class="modal-footer">
-        <button class="secondary-button" type="button" (click)="cerrarModalNuevoProducto()">Cancelar</button>
-        <button class="primary-button" type="button" (click)="crearNuevoProducto()" [disabled]="creadoProducto">
-          {{ creadoProducto ? 'Creando...' : 'Crear producto' }}
-        </button>
-      </footer>
+    <ion-card *ngIf="loading" class="state-card">
+      <ion-card-content>
+        Cargando productos...
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="error" class="state-card">
+      <ion-card-content class="error-message">
+        {{ error }}
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngIf="!loading && !error && productosFiltrados.length === 0" class="state-card">
+      <ion-card-content>
+        Sin productos para mostrar.
+      </ion-card-content>
+    </ion-card>
+
+    <section class="products-grid" *ngIf="!loading && productosFiltrados.length > 0">
+      <ion-card class="product-card" *ngFor="let producto of productosFiltrados">
+        <div class="image-box">
+          <img
+            [src]="obtenerImagen(producto)"
+            [alt]="producto.nombre || 'Producto SmartLogix'"
+            (error)="$any($event.target).src = '/assets/products/default-product.png'"
+          />
+
+          <ion-badge [color]="colorEstado(producto)" class="status-badge">
+            {{ obtenerEstado(producto) }}
+          </ion-badge>
+        </div>
+
+        <ion-card-header>
+          <ion-card-title>
+            {{ producto.nombre || 'Producto sin nombre' }}
+          </ion-card-title>
+
+          <ion-card-subtitle>
+            {{ obtenerSku(producto) }} · ID {{ obtenerId(producto) }}
+          </ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+          <p class="description">
+            {{ producto.descripcion || 'Sin descripción registrada.' }}
+          </p>
+
+          <div class="meta-grid">
+            <div>
+              <span>Marca</span>
+              <strong>{{ obtenerMarca(producto) }}</strong>
+            </div>
+
+            <div>
+              <span>Categoría</span>
+              <strong>{{ obtenerCategoria(producto) }}</strong>
+            </div>
+          </div>
+
+          <div class="price-row">
+            <span>Precio actual</span>
+            <strong>{{ formatearPrecio(producto) }}</strong>
+          </div>
+        </ion-card-content>
+      </ion-card>
     </section>
   </div>
-</section>
+</ion-content>

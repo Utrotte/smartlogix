@@ -1,65 +1,62 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { NgIf } from '@angular/common';
 import { Router } from '@angular/router';
+import { ToastController } from '@ionic/angular';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, NgIf],
+  imports: [FormsModule],
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
 })
 export class LoginPage {
-  correo = 'admin@smartlogix.cl';
-  password = 'admin123';
+  correo = '';
+  password = '';
   mostrarPassword = false;
-
-  cargando = false;
-  mensajeError = '';
+  loading = false;
 
   constructor(
+    private authService: AuthService,
     private router: Router,
-    private authService: AuthService
+    private toastController: ToastController
   ) {}
 
   iniciarSesion(): void {
-    this.mensajeError = '';
-
-    if (!this.correo.trim() || !this.password.trim()) {
-      this.mensajeError = 'Debes ingresar correo y contraseña.';
+    if (this.loading) {
       return;
     }
 
-    this.cargando = true;
+    this.loading = true;
 
     this.authService.iniciarSesion(this.correo, this.password).subscribe({
-      next: (loginCorrecto) => {
-        this.cargando = false;
+      next: async (ok) => {
+        this.loading = false;
 
-        if (loginCorrecto) {
-          this.router.navigateByUrl('/dashboard');
+        if (ok) {
+          await this.router.navigateByUrl('/dashboard');
           return;
         }
 
-        this.mensajeError = 'No se pudo iniciar sesión. Revisa tus credenciales.';
+        await this.mostrarToast('No se recibió token de autenticación.');
       },
-      error: (error) => {
-        this.cargando = false;
-
-        if (error.status === 401 || error.status === 403) {
-          this.mensajeError = 'Correo o contraseña incorrectos.';
-          return;
-        }
-
-        if (error.status === 0) {
-          this.mensajeError = 'No hay conexión con el backend. Revisa API Gateway y Eureka.';
-          return;
-        }
-
-        this.mensajeError = 'Ocurrió un error al iniciar sesión.';
+      error: async (error) => {
+        console.error('Error login:', error);
+        this.loading = false;
+        await this.mostrarToast('Error al iniciar sesión. Verifica las credenciales.');
       }
     });
+  }
+
+  private async mostrarToast(message: string): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2500,
+      position: 'top',
+      color: 'danger'
+    });
+
+    await toast.present();
   }
 }

@@ -3,13 +3,6 @@
     <div>
       <h1 class="page-title">Panel principal</h1>
       <p class="page-subtitle">Resumen operativo de la plataforma</p>
-      <div class="loading-state" *ngIf="cargando">
-        Cargando información del dashboard...
-      </div>
-
-      <div class="error-state" *ngIf="mensajeError">
-        {{ mensajeError }}
-      </div>
     </div>
   </div>
 
@@ -39,7 +32,7 @@
           <h2>Últimos pedidos</h2>
         </div>
 
-        <a href="#">Ver todos</a>
+        <a routerLink="/pedidos">Ver todos</a>
       </div>
 
       <table class="smart-table">
@@ -57,19 +50,15 @@
           <tr *ngFor="let pedido of pedidosRecientes">
             <td>
               <a class="link">{{ pedido.id }}</a>
+              <small class="order-item">{{ pedido.item }}</small>
             </td>
-            <td>{{ pedido.cliente }}</td>
+            <td><strong>{{ pedido.cliente }}</strong><small class="order-item">{{ pedido.sku || 'Cliente registrado' }}</small></td>
             <td>{{ pedido.fecha }}</td>
             <td>{{ pedido.total }}</td>
             <td>
               <span class="badge" [class]="'badge badge-' + pedido.badge">
                 {{ pedido.estado }}
               </span>
-            </td>
-          </tr>
-          <tr *ngIf="!cargando && pedidosRecientes.length === 0">
-            <td colspan="5" class="empty-table">
-              No hay pedidos recientes para mostrar.
             </td>
           </tr>
         </tbody>
@@ -83,13 +72,13 @@
           <h2>Estado de envíos</h2>
         </div>
 
-        <a href="#">Ver detalle</a>
+        <a routerLink="/envios">Ver detalle</a>
       </div>
 
       <div class="shipping-content">
         <div class="donut-chart">
           <div class="donut-center">
-            <strong>{{ estadoEnvios.total }}</strong>
+            <strong>{{ totalEnvios }}</strong>
             <span>Total envíos</span>
           </div>
         </div>
@@ -101,8 +90,8 @@
               <strong>Programados</strong>
               <small>Para próximas 24h</small>
             </div>
-            <b>{{ estadoEnvios.programados }}</b>
-            <em>{{ estadoEnvios.porcentajeProgramados }}%</em>
+            <b>{{ enviosProgramados }}</b>
+            <em>Programados</em>
           </div>
 
           <div class="shipping-row">
@@ -111,8 +100,8 @@
               <strong>En tránsito</strong>
               <small>En camino a destino</small>
             </div>
-            <b>{{ estadoEnvios.enTransito }}</b>
-            <em>{{ estadoEnvios.porcentajeEnTransito }}%</em>
+            <b>{{ enviosTransito }}</b>
+            <em>En ruta</em>
           </div>
 
           <div class="shipping-row">
@@ -121,8 +110,8 @@
               <strong>Entregados</strong>
               <small>Últimos 7 días</small>
             </div>
-            <b>{{ estadoEnvios.entregados }}</b>
-            <em>{{ estadoEnvios.porcentajeEntregados }}%</em>
+            <b>{{ enviosEntregados }}</b>
+            <em>Finalizados</em>
           </div>
         </div>
       </div>
@@ -136,7 +125,7 @@
         <h2>Alertas operativas</h2>
       </div>
 
-      <a href="#">Ver todas</a>
+      <a routerLink="/avisos">Ver todas</a>
     </div>
 
     <div class="alert-list">
@@ -148,6 +137,7 @@
         <div class="alert-main">
           <strong>{{ alerta.titulo }}</strong>
           <span>{{ alerta.descripcion }}</span>
+          <small *ngIf="alerta.contexto">{{ alerta.contexto }}</small>
         </div>
 
         <div class="alert-date">

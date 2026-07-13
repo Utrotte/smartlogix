@@ -26,10 +26,10 @@ public class ServicioProducto {
     private final MapeadorCatalogo mapeadorCatalogo;
 
     public List<RespuestaProducto> listarTodos() {
-        return repositorioProducto.findAll().stream()
-                .map(producto -> mapeadorCatalogo.aRespuestaProducto(producto, false))
-                .toList();
-    }
+    return repositorioProducto.findAll().stream()
+            .map(producto -> mapeadorCatalogo.aRespuestaProducto(producto, true))
+            .toList();
+}
 
     public RespuestaProducto obtenerPorId(Long idProducto) {
         return mapeadorCatalogo.aRespuestaProducto(buscarEntidad(idProducto), true);

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -8,27 +8,16 @@ export class ApiService {
 
   constructor(private http: HttpClient) {}
 
-  private getAuthHeaders(): HttpHeaders {
-    const token = localStorage.getItem('auth_token');
-    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    if (token) {
-      headers = headers.set('Authorization', `Bearer ${token}`);
-    }
-    return headers;
-  }
-
   get<T>(endpoint: string, params?: Record<string, string | number>): Observable<T> {
-    const headers = this.getAuthHeaders();
     let httpParams = new HttpParams();
     if (params) {
       Object.keys(params).forEach(k => httpParams = httpParams.set(k, String(params[k])));
     }
-    return this.http.get<T>(this.base + endpoint, { headers, params: httpParams });
+    return this.http.get<T>(this.base + endpoint, { params: httpParams });
   }
 
   post<T>(endpoint: string, body: any): Observable<T> {
-    const headers = this.getAuthHeaders();
-    return this.http.post<T>(this.base + endpoint, body, { headers });
+    return this.http.post<T>(this.base + endpoint, body);
   }
 
   /**
@@ -37,6 +26,14 @@ export class ApiService {
    */
   postPublic<T>(endpoint: string, body: any): Observable<T> {
     return this.http.post<T>(this.base + endpoint, body);
+  }
+
+  put<T>(endpoint: string, body: any = {}): Observable<T> {
+    return this.http.put<T>(this.base + endpoint, body);
+  }
+
+  patch<T>(endpoint: string, body: any = {}): Observable<T> {
+    return this.http.patch<T>(this.base + endpoint, body);
   }
 
 }

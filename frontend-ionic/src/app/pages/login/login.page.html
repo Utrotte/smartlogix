@@ -53,13 +53,9 @@
           </button>
         </div>
 
-        <button class="login-button" type="submit" [disabled]="cargando">
-          {{ cargando ? 'Validando acceso...' : 'Ingresar' }}
+        <button class="login-button" type="submit" [disabled]="loading || !correo || !password">
+          {{ loading ? 'Ingresando...' : 'Ingresar' }}
         </button>
-        
-        <div class="login-error" *ngIf="mensajeError">
-          {{ mensajeError }}
-        </div>
 
         <button class="forgot-button" type="button">
           ¿Olvidaste tu contraseña?

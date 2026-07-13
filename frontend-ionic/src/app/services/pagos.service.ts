@@ -6,19 +6,12 @@ import { Observable } from 'rxjs';
 export class PagosService {
   constructor(private api: ApiService) {}
 
-  listarPagos(): Observable<any> {
-    return this.api.get('/pagos');
+  listarPagos(): Observable<any[]> {
+    return this.api.get<any[]>('/pagos');
   }
 
-  crearPago(datos: any): Observable<any> {
-    return this.api.post('/pagos', datos);
-  }
-
-  validarPago(idPago: number): Observable<any> {
-    return this.api.post(`/pagos/${idPago}/validaciones`, {});
-  }
-
-  cambiarEstadoPago(idPago: number, idEstadoPago: number): Observable<any> {
-    return this.api.post(`/pagos/${idPago}/estado/${idEstadoPago}`, {});
+  aprobar(idPago: number): Observable<any> { return this.api.put<any>(`/pagos/${idPago}/estado/2`); }
+  registrarValidacion(idPago: number, resultado: string, detalle: string): Observable<any> {
+    return this.api.post<any>(`/pagos/${idPago}/validaciones`, { resultado, detalle });
   }
 }
